@@ -865,8 +865,8 @@ textarea {
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  min-width: 260px;
-  max-height: 250px;
+  min-width: 280px;
+  max-height: 290px;
   overflow-y: auto;
   background: #ffffff;
   border: 1px solid var(--border-strong);

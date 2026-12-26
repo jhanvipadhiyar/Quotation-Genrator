@@ -15,6 +15,38 @@
     { value: 'auto_labour', label: 'Auto: Labour' },
   ];
 
+  // Full searchable catalog extracted from Diya Enterprise reference quotations
+  const ITEM_CATALOG = [
+    // Profile & Hardware (Material Rate Quote)
+    { category: 'Profile & Hardware', name: '45 mm Black Profile', rate: 1270, unit: 'bar', mode: 'auto_profile' },
+    { category: 'Profile & Hardware', name: 'Hing (Hinges)', rate: 250, unit: 'pc', mode: 'auto_hinges' },
+    { category: 'Profile & Hardware', name: 'Connector', rate: 100, unit: 'pc', mode: 'auto_connectors' },
+    { category: 'Profile & Hardware', name: 'Glass', rate: 100, unit: 'sq.ft', mode: 'auto_glass' },
+    { category: 'Profile & Hardware', name: 'Labor (Labour)', rate: 450, unit: 'unit', mode: 'auto_labour' },
+    { category: 'Profile & Hardware', name: 'Aluminum Handle', rate: 220, unit: 'pc', mode: 'manual' },
+    { category: 'Profile & Hardware', name: 'G-Profile Handle', rate: 850, unit: 'bar', mode: 'manual' },
+    { category: 'Profile & Hardware', name: 'Soft Close Hinge', rate: 320, unit: 'pc', mode: 'auto_hinges' },
+
+    // Doors, Windows & Glass (Sq.ft Quote — ref DE/2024/08/10)
+    { category: 'Doors & Windows (Sq.ft)', name: 'Glass Door', rate: 1150, unit: 'sq.ft', mode: 'manual' },
+    { category: 'Doors & Windows (Sq.ft)', name: 'Glass Double Door', rate: 850, unit: 'sq.ft', mode: 'manual' },
+    { category: 'Doors & Windows (Sq.ft)', name: 'Openable Double Door', rate: 850, unit: 'sq.ft', mode: 'manual' },
+    { category: 'Doors & Windows (Sq.ft)', name: 'Domel Sliding Window', rate: 750, unit: 'sq.ft', mode: 'manual' },
+    { category: 'Doors & Windows (Sq.ft)', name: 'Domel Sliding Window (Standard)', rate: 650, unit: 'sq.ft', mode: 'manual' },
+    { category: 'Doors & Windows (Sq.ft)', name: 'Openable Glass Window', rate: 700, unit: 'sq.ft', mode: 'manual' },
+    { category: 'Doors & Windows (Sq.ft)', name: 'Window', rate: 850, unit: 'sq.ft', mode: 'manual' },
+    { category: 'Doors & Windows (Sq.ft)', name: 'Fix Glass with Frame', rate: 350, unit: 'sq.ft', mode: 'manual' },
+    { category: 'Doors & Windows (Sq.ft)', name: 'Fixed DGU Glass with Frame', rate: 600, unit: 'sq.ft', mode: 'manual' },
+    { category: 'Doors & Windows (Sq.ft)', name: 'Fixed Glass with Frame (Heavy)', rate: 450, unit: 'sq.ft', mode: 'manual' },
+    { category: 'Doors & Windows (Sq.ft)', name: 'Mosquito Zali', rate: 200, unit: 'sq.ft', mode: 'manual' },
+
+    // Flat Charges & Services
+    { category: 'Charges & Services', name: 'Transport', rate: 0, amount: 800, unit: 'flat', mode: 'flat' },
+    { category: 'Charges & Services', name: 'Transportation + Labour', rate: 0, amount: 5000, unit: 'flat', mode: 'flat' },
+    { category: 'Charges & Services', name: 'Silicon & Sealant', rate: 0, amount: 350, unit: 'flat', mode: 'flat' },
+    { category: 'Charges & Services', name: 'Fitting Charges', rate: 0, amount: 500, unit: 'flat', mode: 'flat' },
+  ];
+
   const QUICK_PRESETS = {
     '45 mm Black Profile': { name: '45 mm Black Profile', rate: 1270, mode: 'auto_profile' },
     'Handle': { name: 'Aluminum Handle', rate: 220, mode: 'manual' },
@@ -611,7 +643,13 @@
         return `<div class="item-card ${isAuto ? 'is-auto' : ''}" data-iid="${escapeHtml(item.id)}">
           <div class="item-card-top">
             <span class="item-sr">${idx + 1}</span>
-            <input type="text" class="item-name-input" data-field="name" value="${escapeHtml(item.name)}" placeholder="Particulars / Item name" />
+            <div class="item-combobox">
+              <input type="text" class="item-name-input" data-field="name" value="${escapeHtml(item.name)}" placeholder="Search or type item..." autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" />
+              <button type="button" class="combo-toggle" title="Browse items" aria-label="Show item list">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="combo-menu" role="listbox" hidden></div>
+            </div>
             <div class="item-controls-inline">
               <select class="mode-select" data-field="mode" aria-label="Calculation mode">${modeOpts}</select>
               <button type="button" class="row-icon-btn item-up" title="Move up" ${idx === 0 ? 'disabled style="opacity:0.3"' : ''}>
@@ -1632,7 +1670,150 @@
     );
   });
 
+  // ==================== SEARCHABLE ITEM DROPDOWN ====================
+  function getFullCatalog() {
+    const merged = [...ITEM_CATALOG];
+    const seen = new Set(merged.map((c) => c.name.toLowerCase()));
+    (state.settings.defaultItems || []).forEach((it) => {
+      const key = (it.name || '').trim().toLowerCase();
+      if (key && !seen.has(key)) {
+        seen.add(key);
+        merged.unshift({
+          category: 'My Defaults',
+          name: it.name,
+          rate: toNum(it.rate),
+          amount: toNum(it.amount),
+          unit: it.mode === 'flat' ? 'flat' : 'unit',
+          mode: it.mode,
+        });
+      }
+    });
+    return merged;
+  }
+
+  function closeAllComboMenus(exceptMenu = null) {
+    document.querySelectorAll('.combo-menu').forEach((menu) => {
+      if (menu !== exceptMenu) {
+        menu.hidden = true;
+        const inp = menu.parentElement?.querySelector('.item-name-input');
+        if (inp) inp.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  function renderComboMenu(combobox, query = '', showAll = false) {
+    const menu = combobox.querySelector('.combo-menu');
+    const input = combobox.querySelector('.item-name-input');
+    const q = String(query || '').trim().toLowerCase();
+    const catalog = getFullCatalog();
+    const matches = showAll || !q
+      ? catalog
+      : catalog.filter(
+          (c) =>
+            c.name.toLowerCase().includes(q) ||
+            c.category.toLowerCase().includes(q) ||
+            (c.unit || '').toLowerCase().includes(q)
+        );
+
+    const groups = new Map();
+    matches.forEach((m) => {
+      if (!groups.has(m.category)) groups.set(m.category, []);
+      groups.get(m.category).push(m);
+    });
+
+    let html = '';
+    groups.forEach((items, cat) => {
+      html += `<div class="combo-group-label">${escapeHtml(cat)}</div>`;
+      items.forEach((it) => {
+        const meta =
+          it.mode === 'flat'
+            ? `Flat ₹${formatRate(it.amount || it.rate)}`
+            : `₹${formatRate(it.rate)} / ${it.unit || 'unit'}`;
+        html += `<button type="button" class="combo-option" role="option" data-name="${escapeHtml(it.name)}" data-rate="${it.rate || 0}" data-amount="${it.amount || 0}" data-mode="${escapeHtml(it.mode)}">
+          <span class="combo-opt-name">${escapeHtml(it.name)}</span>
+          <span class="combo-opt-meta">${escapeHtml(meta)}</span>
+        </button>`;
+      });
+    });
+
+    const exactMatch = catalog.some((c) => c.name.toLowerCase() === q);
+    if (q && !exactMatch) {
+      html += `<div class="combo-custom-hint">Using custom item: <strong>${escapeHtml(query.trim())}</strong></div>`;
+    } else if (!html) {
+      html = `<div class="combo-custom-hint">No matches found — type any custom item name.</div>`;
+    }
+
+    menu.innerHTML = html;
+    menu.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    const firstOpt = menu.querySelector('.combo-option');
+    if (firstOpt) firstOpt.classList.add('is-active');
+  }
+
+  function selectComboOption(card, optBtn) {
+    const item = state.quote.items.find((it) => it.id === card.dataset.iid);
+    if (!item) return;
+    const mode = optBtn.dataset.mode || 'manual';
+    item.name = optBtn.dataset.name;
+    item.mode = mode;
+    if (mode === 'flat') {
+      item.rate = 0;
+      item.amount = toNum(optBtn.dataset.amount || optBtn.dataset.rate);
+    } else {
+      item.rate = toNum(optBtn.dataset.rate);
+      if (!toNum(item.qty)) item.qty = 1;
+      item.amount = round2(toNum(item.qty) * toNum(item.rate));
+    }
+    closeAllComboMenus();
+    applyAutoMeasurements(false);
+    refreshLiveOnly();
+    showToast(`Selected: ${item.name}`);
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.item-combobox')) {
+      closeAllComboMenus();
+    }
+  });
+
   // Item card live editing
+  el('itemsList').addEventListener('focusin', (e) => {
+    if (!e.target.classList.contains('item-name-input')) return;
+    const box = e.target.closest('.item-combobox');
+    closeAllComboMenus(box.querySelector('.combo-menu'));
+    renderComboMenu(box, e.target.value, true);
+  });
+
+  el('itemsList').addEventListener('keydown', (e) => {
+    if (!e.target.classList.contains('item-name-input')) return;
+    const box = e.target.closest('.item-combobox');
+    const menu = box.querySelector('.combo-menu');
+    if (e.key === 'Escape') {
+      closeAllComboMenus();
+      return;
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (menu.hidden) {
+        renderComboMenu(box, e.target.value, true);
+        return;
+      }
+      const opts = Array.from(menu.querySelectorAll('.combo-option'));
+      if (!opts.length) return;
+      e.preventDefault();
+      let idx = opts.findIndex((o) => o.classList.contains('is-active'));
+      opts.forEach((o) => o.classList.remove('is-active'));
+      idx = e.key === 'ArrowDown' ? (idx + 1) % opts.length : (idx - 1 + opts.length) % opts.length;
+      opts[idx].classList.add('is-active');
+      opts[idx].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter' && !menu.hidden) {
+      const active = menu.querySelector('.combo-option.is-active');
+      if (active) {
+        e.preventDefault();
+        selectComboOption(e.target.closest('.item-card'), active);
+      }
+    }
+  });
+
   el('itemsList').addEventListener('input', (e) => {
     const card = e.target.closest('.item-card');
     if (!card) return;
@@ -1641,6 +1822,9 @@
     const field = e.target.dataset.field;
     if (!field || field === 'mode') return;
     item[field] = e.target.value;
+    if (field === 'name') {
+      renderComboMenu(e.target.closest('.item-combobox'), e.target.value, false);
+    }
     if (item.mode !== 'flat') {
       item.amount = round2(toNum(item.qty) * toNum(item.rate));
       const amtEl = card.querySelector('.item-amount-display');
@@ -1667,6 +1851,28 @@
   el('itemsList').addEventListener('click', (e) => {
     const card = e.target.closest('.item-card');
     if (!card) return;
+
+    const optBtn = e.target.closest('.combo-option');
+    if (optBtn) {
+      selectComboOption(card, optBtn);
+      return;
+    }
+
+    const toggleBtn = e.target.closest('.combo-toggle');
+    if (toggleBtn) {
+      const box = toggleBtn.closest('.item-combobox');
+      const menu = box.querySelector('.combo-menu');
+      const input = box.querySelector('.item-name-input');
+      if (menu.hidden) {
+        closeAllComboMenus(menu);
+        renderComboMenu(box, '', true);
+        input.focus();
+      } else {
+        closeAllComboMenus();
+      }
+      return;
+    }
+
     const idx = state.quote.items.findIndex((it) => it.id === card.dataset.iid);
     if (idx < 0) return;
 

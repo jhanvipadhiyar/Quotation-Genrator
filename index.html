@@ -19,7 +19,10 @@
         <div class="mini-logo" id="miniLogoMount" aria-hidden="true"></div>
         <div class="topbar-titles">
           <span class="topbar-name" id="topbarBusinessName">Diya Enterprise</span>
-          <span class="topbar-sub">Aluminum Quotation Maker</span>
+          <div class="company-switch" role="group" aria-label="Switch company">
+            <button type="button" class="company-pill active" data-company="diya_enterprise" id="switchDE">Enterprise</button>
+            <button type="button" class="company-pill" data-company="diya_interior" id="switchDI">Interior</button>
+          </div>
         </div>
       </div>
 
@@ -416,6 +419,11 @@
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <input type="search" id="historySearch" placeholder="Search by customer name, quotation no., or phone..." />
             </div>
+            <div class="history-filter-group" role="group" aria-label="Filter by company">
+              <button type="button" class="filter-chip active" data-hfilter="all">All</button>
+              <button type="button" class="filter-chip" data-hfilter="diya_enterprise">Enterprise</button>
+              <button type="button" class="filter-chip" data-hfilter="diya_interior">Interior</button>
+            </div>
             <div class="history-stats" id="historyStats">0 quotations saved</div>
           </div>
 
@@ -441,8 +449,12 @@
                 <div class="panel-title-wrap">
                   <div>
                     <h3 class="panel-title">Business Details &amp; Logo</h3>
-                    <p class="panel-sub">Printed at the top of every quotation</p>
+                    <p class="panel-sub">Edit details separately for each company</p>
                   </div>
+                </div>
+                <div class="company-switch settings-company-switch" role="group" aria-label="Select company to edit">
+                  <button type="button" class="company-pill active" data-edit-company="diya_enterprise" id="editDE">Diya Enterprise</button>
+                  <button type="button" class="company-pill" data-edit-company="diya_interior" id="editDI">Diya Interior</button>
                 </div>
               </div>
               <div class="form-grid">
@@ -456,7 +468,7 @@
                 </div>
                 <div class="field span-2">
                   <label for="setAddress">Address</label>
-                  <input type="text" id="setAddress" value="Shop No. 9, Basement, Balaji Plaza Complex, Judges Bungalows, Bodakdev" />
+                  <input type="text" id="setAddress" value="Shop No. 9, Basement, Balaji Plaza Complex, Judges Bungalows, Bodakdev, Ahmedabad" />
                 </div>
                 <div class="field">
                   <label for="setPhone">Phone</label>
@@ -475,7 +487,7 @@
                   <input type="number" id="setNextSeq" min="1" step="1" value="1" />
                 </div>
                 <div class="field span-2">
-                  <label>Custom Logo Image <span class="opt">(optional — default uses built-in Diya Enterprise vector logo)</span></label>
+                  <label>Custom Logo Image <span class="opt">(optional — default uses built-in vector monogram logo)</span></label>
                   <div class="logo-upload-row">
                     <div class="logo-preview-thumb" id="settingsLogoPreview"></div>
                     <label class="btn btn-outline btn-sm file-label" for="logoUploadInput">

@@ -137,6 +137,89 @@ textarea {
   white-space: nowrap;
 }
 
+.company-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 2px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px;
+}
+
+.company-pill {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s, color 0.14s;
+}
+
+.company-pill:hover {
+  color: var(--brand-slate);
+}
+
+.company-pill.active {
+  background: var(--brand-slate);
+  color: #fff;
+}
+
+.company-pill[data-company='diya_interior'].active,
+.company-pill[data-edit-company='diya_interior'].active {
+  background: var(--accent);
+}
+
+.settings-company-switch {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+.history-filter-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.filter-chip {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.filter-chip.active {
+  background: var(--brand-slate);
+  border-color: var(--brand-slate);
+  color: #fff;
+}
+
+.history-company-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-left: 6px;
+  vertical-align: middle;
+  background: #edf1f4;
+  color: var(--brand-slate);
+}
+
+.history-company-tag.is-interior {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 .topbar-nav {
   display: flex;
   align-items: center;

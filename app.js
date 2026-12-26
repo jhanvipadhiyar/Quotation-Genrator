@@ -126,16 +126,37 @@
     'Fitting Charges': { name: 'Fitting Charges', rate: 500, mode: 'flat', amount: 500 },
   };
 
+  function getDefaultCompanies() {
+    return {
+      diya_enterprise: {
+        id: 'diya_enterprise',
+        businessLine1: 'Diya',
+        businessLine2: 'Enterprise',
+        address: 'Shop No. 9, Basement, Balaji Plaza Complex, Judges Bungalows, Bodakdev, Ahmedabad',
+        phone: '+91-9904835525',
+        gstin: '',
+        quotePrefix: 'DE-2026-',
+        nextSeq: 1,
+        customLogoDataUrl: '',
+      },
+      diya_interior: {
+        id: 'diya_interior',
+        businessLine1: 'Diya',
+        businessLine2: 'Interior',
+        address: 'Shop No. 9, Basement, Balaji Plaza Complex, Judges Bungalows, Bodakdev, Ahmedabad',
+        phone: '+91-9904835525',
+        gstin: '',
+        quotePrefix: 'DI-2026-',
+        nextSeq: 1,
+        customLogoDataUrl: '',
+      },
+    };
+  }
+
   function getDefaultSettings() {
     return {
-      businessLine1: 'Diya',
-      businessLine2: 'Enterprise',
-      address: 'Shop No. 9, Basement, Balaji Plaza Complex, Judges Bungalows, Bodakdev',
-      phone: '+91-9904835525',
-      gstin: '',
-      quotePrefix: 'DE-2026-',
-      nextSeq: 1,
-      customLogoDataUrl: '',
+      activeCompanyId: 'diya_enterprise',
+      companies: getDefaultCompanies(),
       rules: {
         profileCharge: 'bars', // 'bars' | 'rft'
         barLengthFt: 12,
@@ -157,6 +178,15 @@
     };
   }
 
+  function getCompany(settings, companyId) {
+    const id = companyId || settings.activeCompanyId || 'diya_enterprise';
+    return (settings.companies && settings.companies[id]) || settings.companies.diya_enterprise;
+  }
+
+  function getActiveCompany(settings) {
+    return getCompany(settings, settings.activeCompanyId);
+  }
+
   function makeId() {
     return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
   }
@@ -172,6 +202,7 @@
   function getReferenceQuote() {
     return {
       id: null,
+      companyId: 'diya_enterprise',
       customerName: 'Dinesh Bhai',
       customerPhone: '',
       customerAddress: '',
@@ -202,6 +233,7 @@
   function getBlankQuote(settings) {
     return {
       id: null,
+      companyId: settings.activeCompanyId || 'diya_enterprise',
       customerName: '',
       customerPhone: '',
       customerAddress: '',
@@ -229,8 +261,19 @@
     };
   }
 
-  // ==================== LOGO SVG (EXACT MATCH TO DIYA ENTERPRISE) ====================
-  function getDefaultLogoSvg(className = 'sheet-logo-svg') {
+  // ==================== LOGO SVG (DIYA ENTERPRISE 'de' & DIYA INTERIOR 'di') ====================
+  function getDefaultLogoSvg(className = 'sheet-logo-svg', companyId = 'diya_enterprise') {
+    if (companyId === 'diya_interior') {
+      return `<svg class="${className}" viewBox="0 0 110 116" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Diya Interior logo">
+        <!-- Vertical stem of stylized 'd' with angled chamfered top -->
+        <path d="M88 18 L100 6 L100 109 L91 109 L88 101 L88 18 Z" fill="#a2a6ab"/>
+        <!-- Outer ring of 'd' bowl wrapping around 'i' -->
+        <path d="M89 58 C89 39 74 25 53 25 C29 25 10 43 10 66 C10 89 29 107 53 107 C68 107 80 100 88 89 L80 82 C74 91 64 96 53 96 C35 96 21 83 21 66 C21 49 35 36 53 36 C68 36 78 46 78 60 L89 58 Z" fill="#a2a6ab"/>
+        <!-- Inner stylized 'i' -->
+        <circle cx="52" cy="48" r="6.5" fill="#1d5f78"/>
+        <rect x="46.5" y="60" width="11" height="28" rx="4" fill="#a2a6ab"/>
+      </svg>`;
+    }
     return `<svg class="${className}" viewBox="0 0 110 116" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Diya Enterprise logo">
       <!-- Vertical stem of stylized 'd' with angled chamfered top & lower kick -->
       <path d="M88 18 L100 6 L100 109 L91 109 L88 101 L88 18 Z" fill="#a2a6ab"/>
@@ -285,9 +328,10 @@
     return `${d}/${m}/${y}`;
   }
 
-  function formatQuoteNumber(settings) {
-    const prefix = settings.quotePrefix || '';
-    const seq = String(Math.max(1, parseInt(settings.nextSeq, 10) || 1)).padStart(3, '0');
+  function formatQuoteNumber(settings, companyId) {
+    const c = getCompany(settings, companyId);
+    const prefix = c.quotePrefix || '';
+    const seq = String(Math.max(1, parseInt(c.nextSeq, 10) || 1)).padStart(3, '0');
     return `${prefix}${seq}`;
   }
 
@@ -354,9 +398,32 @@
       if (!raw) return getDefaultSettings();
       const parsed = JSON.parse(raw);
       const def = getDefaultSettings();
+      const companies = getDefaultCompanies();
+      if (parsed.companies) {
+        if (parsed.companies.diya_enterprise) {
+          companies.diya_enterprise = { ...companies.diya_enterprise, ...parsed.companies.diya_enterprise };
+        }
+        if (parsed.companies.diya_interior) {
+          companies.diya_interior = { ...companies.diya_interior, ...parsed.companies.diya_interior };
+        }
+      } else if (parsed.businessLine1 || parsed.address || parsed.phone) {
+        // Seamless migration from older single-company version
+        companies.diya_enterprise = {
+          ...companies.diya_enterprise,
+          businessLine1: parsed.businessLine1 || 'Diya',
+          businessLine2: parsed.businessLine2 || 'Enterprise',
+          address: parsed.address || companies.diya_enterprise.address,
+          phone: parsed.phone || companies.diya_enterprise.phone,
+          gstin: parsed.gstin || '',
+          quotePrefix: parsed.quotePrefix || 'DE-2026-',
+          nextSeq: parsed.nextSeq || 1,
+          customLogoDataUrl: parsed.customLogoDataUrl || '',
+        };
+      }
       return {
         ...def,
-        ...parsed,
+        activeCompanyId: parsed.activeCompanyId === 'diya_interior' ? 'diya_interior' : 'diya_enterprise',
+        companies,
         rules: { ...def.rules, ...(parsed.rules || {}) },
         defaultItems: Array.isArray(parsed.defaultItems) && parsed.defaultItems.length
           ? parsed.defaultItems
@@ -566,7 +633,10 @@
     history: loadHistory(),
     quote: loadDraft(),
     activeView: 'builder',
+    editingCompanyId: null,
+    historyFilter: 'all',
   };
+  state.editingCompanyId = state.settings.activeCompanyId || 'diya_enterprise';
 
   // ==================== DOM REFS ====================
   const el = (id) => document.getElementById(id);
@@ -604,36 +674,47 @@
 
   // ==================== RENDER BRANDING ====================
   function renderBranding() {
-    const s = state.settings;
-    const fullName = [s.businessLine1, s.businessLine2].filter(Boolean).join(' ').trim() || 'Diya Enterprise';
+    const comp = getActiveCompany(state.settings);
+    const compId = comp.id || state.settings.activeCompanyId || 'diya_enterprise';
+    const fullName = [comp.businessLine1, comp.businessLine2].filter(Boolean).join(' ').trim() || 'Diya Enterprise';
     el('topbarBusinessName').textContent = fullName;
     el('sheetSigFor').textContent = `For, ${fullName}`;
-    el('sheetAddress').textContent = s.address || '';
-    el('sheetPhone').textContent = s.phone ? `Phone: ${s.phone}` : '';
+    el('sheetAddress').textContent = comp.address || '';
+    el('sheetPhone').textContent = comp.phone ? `Phone: ${comp.phone}` : '';
+
+    document.querySelectorAll('.company-pill[data-company]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.company === compId);
+    });
 
     const gstinEl = el('sheetGstin');
-    if (s.gstin && s.gstin.trim()) {
-      gstinEl.textContent = `GSTIN: ${s.gstin.trim()}`;
+    if (comp.gstin && comp.gstin.trim()) {
+      gstinEl.textContent = `GSTIN: ${comp.gstin.trim()}`;
       gstinEl.hidden = false;
     } else {
       gstinEl.hidden = true;
     }
 
-    // Mini logo
-    if (s.customLogoDataUrl) {
-      el('miniLogoMount').innerHTML = `<img src="${escapeHtml(s.customLogoDataUrl)}" alt="" />`;
-      el('settingsLogoPreview').innerHTML = `<img src="${escapeHtml(s.customLogoDataUrl)}" alt="Logo preview" />`;
-      el('sheetLogoBlock').innerHTML = `<img class="sheet-logo-custom" src="${escapeHtml(s.customLogoDataUrl)}" alt="${escapeHtml(fullName)}" />`;
+    // Mini logo & sheet logo
+    if (comp.customLogoDataUrl) {
+      el('miniLogoMount').innerHTML = `<img src="${escapeHtml(comp.customLogoDataUrl)}" alt="" />`;
+      el('sheetLogoBlock').innerHTML = `<img class="sheet-logo-custom" src="${escapeHtml(comp.customLogoDataUrl)}" alt="${escapeHtml(fullName)}" />`;
     } else {
-      el('miniLogoMount').innerHTML = getDefaultLogoSvg('');
-      el('settingsLogoPreview').innerHTML = getDefaultLogoSvg('');
+      el('miniLogoMount').innerHTML = getDefaultLogoSvg('', compId);
       el('sheetLogoBlock').innerHTML = `
-        ${getDefaultLogoSvg('sheet-logo-svg')}
+        ${getDefaultLogoSvg('sheet-logo-svg', compId)}
         <div class="sheet-logo-text">
-          <span class="sheet-logo-line1">${escapeHtml(s.businessLine1 || 'Diya')}</span>
-          <span class="sheet-logo-line2">${escapeHtml(s.businessLine2 || 'Enterprise')}</span>
+          <span class="sheet-logo-line1">${escapeHtml(comp.businessLine1 || 'Diya')}</span>
+          <span class="sheet-logo-line2">${escapeHtml(comp.businessLine2 || 'Enterprise')}</span>
         </div>
       `;
+    }
+
+    // Update settings logo thumb for currently edited company
+    const editComp = getCompany(state.settings, state.editingCompanyId || compId);
+    if (editComp.customLogoDataUrl) {
+      el('settingsLogoPreview').innerHTML = `<img src="${escapeHtml(editComp.customLogoDataUrl)}" alt="Logo preview" />`;
+    } else {
+      el('settingsLogoPreview').innerHTML = getDefaultLogoSvg('', editComp.id);
     }
   }
 
@@ -929,7 +1010,10 @@
 
   function renderHistory() {
     const q = (el('historySearch').value || '').trim().toLowerCase();
+    const filter = state.historyFilter || 'all';
     const list = state.history.filter((h) => {
+      const cid = h.companyId || 'diya_enterprise';
+      if (filter !== 'all' && cid !== filter) return false;
       if (!q) return true;
       return (
         (h.customerName || '').toLowerCase().includes(q) ||
@@ -938,12 +1022,12 @@
       );
     });
 
-    el('historyStats').textContent = `${state.history.length} quotation${state.history.length === 1 ? '' : 's'} saved`;
+    el('historyStats').textContent = `${list.length} of ${state.history.length} saved`;
     const container = el('historyList');
 
     if (list.length === 0) {
       container.innerHTML = `<div class="empty-state">
-        <p style="margin:0 0 8px;font-weight:600;color:#2f3e4c;">${q ? 'No matching quotations found.' : 'No saved quotations yet.'}</p>
+        <p style="margin:0 0 8px;font-weight:600;color:#2f3e4c;">${q || filter !== 'all' ? 'No matching quotations found.' : 'No saved quotations yet.'}</p>
         <p style="margin:0;font-size:12.5px;">Click <strong>Save</strong> on any quotation to store it here for quick lookup, edits, or repeat orders.</p>
       </div>`;
       return;
@@ -952,9 +1036,13 @@
     container.innerHTML = list
       .map((item) => {
         const totals = computeTotals(item);
+        const cid = item.companyId || 'diya_enterprise';
+        const comp = getCompany(state.settings, cid);
+        const compLabel = [comp.businessLine1, comp.businessLine2].filter(Boolean).join(' ') || 'Diya Enterprise';
+        const tagClass = cid === 'diya_interior' ? 'history-company-tag is-interior' : 'history-company-tag';
         return `<div class="history-card" data-hid="${escapeHtml(item.id)}">
           <div class="history-card-main">
-            <span class="history-customer">${escapeHtml(item.customerName || 'Unnamed Customer')}</span>
+            <span class="history-customer">${escapeHtml(item.customerName || 'Unnamed Customer')}<span class="${tagClass}">${escapeHtml(compLabel)}</span></span>
             <span class="history-meta">
               ${item.quoteNo ? `#${escapeHtml(item.quoteNo)} · ` : ''}${formatDateDisplay(item.quoteDate)} · ${item.items.length} item${item.items.length === 1 ? '' : 's'}${item.customerPhone ? ` · ${escapeHtml(item.customerPhone)}` : ''}
             </span>
@@ -978,9 +1066,11 @@
       el('customerName').focus();
       return;
     }
+    const comp = getActiveCompany(state.settings);
+    state.quote.companyId = comp.id;
     if (!state.quote.quoteNo.trim()) {
-      state.quote.quoteNo = formatQuoteNumber(state.settings);
-      state.settings.nextSeq = (parseInt(state.settings.nextSeq, 10) || 1) + 1;
+      state.quote.quoteNo = formatQuoteNumber(state.settings, comp.id);
+      comp.nextSeq = (parseInt(comp.nextSeq, 10) || 1) + 1;
       saveSettingsToStorage(state.settings);
       el('quoteNo').value = state.quote.quoteNo;
     }
@@ -1000,19 +1090,33 @@
     renderHistoryBadge();
     renderSheet();
     saveDraft();
-    showToast(`Saved quotation for ${copy.customerName}`, 'success');
+    showToast(`Saved quotation for ${copy.customerName} (${comp.businessLine1} ${comp.businessLine2})`, 'success');
   }
 
   // ==================== SETTINGS ====================
+  function populateCompanyFieldsInSettings(companyId) {
+    state.editingCompanyId = companyId || state.settings.activeCompanyId || 'diya_enterprise';
+    const comp = getCompany(state.settings, state.editingCompanyId);
+    document.querySelectorAll('.company-pill[data-edit-company]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.editCompany === state.editingCompanyId);
+    });
+    el('setBizLine1').value = comp.businessLine1 || '';
+    el('setBizLine2').value = comp.businessLine2 || '';
+    el('setAddress').value = comp.address || '';
+    el('setPhone').value = comp.phone || '';
+    el('setGstin').value = comp.gstin || '';
+    el('setQuotePrefix').value = comp.quotePrefix || '';
+    el('setNextSeq').value = comp.nextSeq || 1;
+    if (comp.customLogoDataUrl) {
+      el('settingsLogoPreview').innerHTML = `<img src="${escapeHtml(comp.customLogoDataUrl)}" alt="Logo preview" />`;
+    } else {
+      el('settingsLogoPreview').innerHTML = getDefaultLogoSvg('', comp.id);
+    }
+  }
+
   function populateSettingsForm() {
     const s = state.settings;
-    el('setBizLine1').value = s.businessLine1 || '';
-    el('setBizLine2').value = s.businessLine2 || '';
-    el('setAddress').value = s.address || '';
-    el('setPhone').value = s.phone || '';
-    el('setGstin').value = s.gstin || '';
-    el('setQuotePrefix').value = s.quotePrefix || '';
-    el('setNextSeq').value = s.nextSeq || 1;
+    populateCompanyFieldsInSettings(state.editingCompanyId || s.activeCompanyId || 'diya_enterprise');
 
     el('ruleProfileCharge').value = s.rules.profileCharge || 'bars';
     el('ruleBarLength').value = s.rules.barLengthFt || 12;
@@ -1047,13 +1151,14 @@
 
   function saveSettingsFromForm() {
     const s = state.settings;
-    s.businessLine1 = el('setBizLine1').value.trim() || 'Diya';
-    s.businessLine2 = el('setBizLine2').value.trim();
-    s.address = el('setAddress').value.trim();
-    s.phone = el('setPhone').value.trim();
-    s.gstin = el('setGstin').value.trim();
-    s.quotePrefix = el('setQuotePrefix').value;
-    s.nextSeq = Math.max(1, parseInt(el('setNextSeq').value, 10) || 1);
+    const comp = getCompany(s, state.editingCompanyId || s.activeCompanyId);
+    comp.businessLine1 = el('setBizLine1').value.trim() || 'Diya';
+    comp.businessLine2 = el('setBizLine2').value.trim();
+    comp.address = el('setAddress').value.trim();
+    comp.phone = el('setPhone').value.trim();
+    comp.gstin = el('setGstin').value.trim();
+    comp.quotePrefix = el('setQuotePrefix').value;
+    comp.nextSeq = Math.max(1, parseInt(el('setNextSeq').value, 10) || 1);
 
     s.rules = {
       profileCharge: el('ruleProfileCharge').value,
@@ -1081,18 +1186,18 @@
 
     saveSettingsToStorage(s);
     refreshAll();
-    showToast('Settings & default rates saved!', 'success');
+    showToast(`Saved ${comp.businessLine1} ${comp.businessLine2} settings & rates!`, 'success');
   }
 
   // ==================== SHARE / EXPORT ====================
   function buildShareText() {
-    const s = state.settings;
+    const comp = getActiveCompany(state.settings);
     const q = state.quote;
-    const biz = [s.businessLine1, s.businessLine2].filter(Boolean).join(' ');
+    const biz = [comp.businessLine1, comp.businessLine2].filter(Boolean).join(' ');
     const totals = computeTotals(q);
     const lines = [];
     lines.push(`*${biz}*`);
-    if (s.phone) lines.push(`Phone: ${s.phone}`);
+    if (comp.phone) lines.push(`Phone: ${comp.phone}`);
     lines.push(`━━━━━━━━━━━━━━`);
     lines.push(`*QUOTATION*`);
     if (q.customerName) lines.push(`Customer: *${q.customerName}*`);
@@ -1163,9 +1268,9 @@
 
   async function downloadQuotationPNG() {
     const q = state.quote;
-    const s = state.settings;
+    const comp = getActiveCompany(state.settings);
     const totals = computeTotals(q);
-    const calc = computeMeasurements(q, s.rules);
+    const calc = computeMeasurements(q, state.settings.rules);
 
     const W = 1240;
     const PAD = 78;
@@ -1197,7 +1302,7 @@
     let y = 78;
 
     // Logo block
-    if (s.customLogoDataUrl) {
+    if (comp.customLogoDataUrl) {
       await new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
@@ -1210,11 +1315,11 @@
           resolve();
         };
         img.onerror = () => resolve();
-        img.src = s.customLogoDataUrl;
+        img.src = comp.customLogoDataUrl;
       });
     } else {
-      const line1 = s.businessLine1 || 'Diya';
-      const line2 = s.businessLine2 || 'Enterprise';
+      const line1 = comp.businessLine1 || 'Diya';
+      const line2 = comp.businessLine2 || 'Enterprise';
       ctx.font = '800 72px Inter, Arial, sans-serif';
       const w1 = ctx.measureText(line1).width;
       ctx.font = '400 56px Inter, Arial, sans-serif';
@@ -1225,7 +1330,7 @@
       const sx = (W - totalBlockW) / 2;
 
       // Draw SVG vector logo via Blob image
-      const svgStr = getDefaultLogoSvg('');
+      const svgStr = getDefaultLogoSvg('', comp.id);
       const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(svgBlob);
       await new Promise((resolve) => {
@@ -1255,18 +1360,18 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = '#1c242c';
     ctx.font = '400 24px Inter, Arial, sans-serif';
-    if (s.address) {
-      ctx.fillText(s.address, W / 2, y);
+    if (comp.address) {
+      ctx.fillText(comp.address, W / 2, y);
       y += 34;
     }
-    if (s.phone) {
-      ctx.fillText(`Phone: ${s.phone}`, W / 2, y);
+    if (comp.phone) {
+      ctx.fillText(`Phone: ${comp.phone}`, W / 2, y);
       y += 32;
     }
-    if (s.gstin && s.gstin.trim()) {
+    if (comp.gstin && comp.gstin.trim()) {
       ctx.font = '600 22px Inter, Arial, sans-serif';
       ctx.fillStyle = '#364552';
-      ctx.fillText(`GSTIN: ${s.gstin.trim()}`, W / 2, y);
+      ctx.fillText(`GSTIN: ${comp.gstin.trim()}`, W / 2, y);
       y += 30;
     }
 
@@ -1489,7 +1594,7 @@
       ctx.fillStyle = '#1f2b36';
       ctx.font = '700 21px Inter, Arial, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`For, ${[s.businessLine1, s.businessLine2].filter(Boolean).join(' ')}`, W - PAD - 140, y - 48);
+      ctx.fillText(`For, ${[comp.businessLine1, comp.businessLine2].filter(Boolean).join(' ')}`, W - PAD - 140, y - 48);
 
       ctx.fillStyle = '#313f4c';
       ctx.font = '400 20px Inter, Arial, sans-serif';
@@ -1497,10 +1602,11 @@
       ctx.fillText('Authorized Signatory', W - PAD - 140, y + 28);
     }
 
+    const safeComp = ([comp.businessLine1, comp.businessLine2].filter(Boolean).join('_') || 'Diya').replace(/[^a-zA-Z0-9_-]+/g, '_');
     const safeName = (q.customerName || 'Quotation').replace(/[^a-zA-Z0-9_-]+/g, '_');
     const safeDate = (q.quoteDate || todayIso()).split('-').reverse().join('-');
     const link = document.createElement('a');
-    link.download = `Quotation_${safeName}_${safeDate}.png`;
+    link.download = `${safeComp}_Quotation_${safeName}_${safeDate}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
     showToast('High-res quotation image downloaded!', 'success');
@@ -2036,16 +2142,24 @@
 
     if (e.target.closest('.h-open')) {
       state.quote = JSON.parse(JSON.stringify(item));
+      if (item.companyId && state.settings.companies[item.companyId]) {
+        state.settings.activeCompanyId = item.companyId;
+        saveSettingsToStorage(state.settings);
+      }
       switchView('builder');
       refreshAll();
       showToast(`Opened ${item.customerName}`);
     } else if (e.target.closest('.h-dup')) {
       const dup = JSON.parse(JSON.stringify(item));
       dup.id = null;
-      dup.quoteNo = formatQuoteNumber(state.settings);
+      dup.quoteNo = formatQuoteNumber(state.settings, dup.companyId || state.settings.activeCompanyId);
       dup.quoteDate = todayIso();
       dup.savedAt = null;
       state.quote = dup;
+      if (dup.companyId && state.settings.companies[dup.companyId]) {
+        state.settings.activeCompanyId = dup.companyId;
+        saveSettingsToStorage(state.settings);
+      }
       switchView('builder');
       refreshAll();
       showToast('Duplicated quotation as new draft');
@@ -2060,6 +2174,47 @@
     }
   });
 
+  // Topbar company switcher (Diya Enterprise <-> Diya Interior)
+  document.querySelectorAll('.company-pill[data-company]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const newId = btn.dataset.company;
+      if (newId === state.settings.activeCompanyId) return;
+      const oldComp = getActiveCompany(state.settings);
+      const newComp = getCompany(state.settings, newId);
+      state.settings.activeCompanyId = newId;
+      state.quote.companyId = newId;
+
+      // Smart quote number prefix swap if using the other company's prefix
+      if (oldComp.quotePrefix && state.quote.quoteNo && state.quote.quoteNo.startsWith(oldComp.quotePrefix)) {
+        state.quote.quoteNo = newComp.quotePrefix + state.quote.quoteNo.slice(oldComp.quotePrefix.length);
+        el('quoteNo').value = state.quote.quoteNo;
+      }
+
+      saveSettingsToStorage(state.settings);
+      renderBranding();
+      renderSheet();
+      saveDraft();
+      if (state.activeView === 'settings') populateCompanyFieldsInSettings(newId);
+      showToast(`Switched to ${newComp.businessLine1} ${newComp.businessLine2}`);
+    });
+  });
+
+  // History company filter chips
+  document.querySelectorAll('.filter-chip[data-hfilter]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      state.historyFilter = chip.dataset.hfilter;
+      document.querySelectorAll('.filter-chip[data-hfilter]').forEach((c) => c.classList.toggle('active', c === chip));
+      renderHistory();
+    });
+  });
+
+  // Settings company selector tabs
+  document.querySelectorAll('.company-pill[data-edit-company]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      populateCompanyFieldsInSettings(btn.dataset.editCompany);
+    });
+  });
+
   // Backup export / import
   el('btnExportBackup').addEventListener('click', () => {
     const payload = {
@@ -2070,7 +2225,7 @@
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `Diya_Enterprise_Backup_${todayIso()}.json`;
+    a.download = `Diya_Backup_${todayIso()}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
     showToast('Backup JSON exported!', 'success');
@@ -2084,8 +2239,8 @@
       try {
         const data = JSON.parse(String(reader.result));
         if (data.settings) {
-          state.settings = { ...getDefaultSettings(), ...data.settings };
-          saveSettingsToStorage(state.settings);
+          localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(data.settings));
+          state.settings = loadSettings();
         }
         if (Array.isArray(data.history)) {
           state.history = data.history;
@@ -2114,20 +2269,22 @@
     }
     const reader = new FileReader();
     reader.onload = () => {
-      state.settings.customLogoDataUrl = String(reader.result);
+      const comp = getCompany(state.settings, state.editingCompanyId || state.settings.activeCompanyId);
+      comp.customLogoDataUrl = String(reader.result);
       saveSettingsToStorage(state.settings);
       renderBranding();
-      showToast('Custom logo updated!', 'success');
+      showToast(`Custom logo updated for ${comp.businessLine1} ${comp.businessLine2}!`, 'success');
     };
     reader.readAsDataURL(file);
     e.target.value = '';
   });
 
   el('btnResetLogo').addEventListener('click', () => {
-    state.settings.customLogoDataUrl = '';
+    const comp = getCompany(state.settings, state.editingCompanyId || state.settings.activeCompanyId);
+    comp.customLogoDataUrl = '';
     saveSettingsToStorage(state.settings);
     renderBranding();
-    showToast('Restored default Diya Enterprise logo');
+    showToast(`Restored default ${comp.businessLine1} ${comp.businessLine2} logo`);
   });
 
   // Allow switching Flat / Per Unit mode label live in Settings table

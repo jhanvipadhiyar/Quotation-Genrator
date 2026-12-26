@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diya Enterprise — Aluminum Quotation Generator</title>
+  <meta name="description" content="Automated aluminum profile, shutter, glass, and hardware quotation generator for Diya Enterprise. Enter measurements, auto-calculate totals, save history, print PDF, and share on WhatsApp." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 116'%3E%3Cpath d='M88 18 L100 6 L100 109 L91 109 L88 101 L88 18 Z' fill='%232f3e4c'/%3E%3Cpath d='M89 58 C89 39 74 25 53 25 C29 25 10 43 10 66 C10 89 29 107 53 107 C68 107 80 100 88 89 L80 82 C74 91 64 96 53 96 C35 96 21 83 21 66 C21 49 35 36 53 36 C68 36 78 46 78 60 L89 58 Z' fill='%232f3e4c'/%3E%3Cpath d='M77 65 C77 50 66 40 52 40 C37 40 26 51 26 66 C26 81 38 91 54 91 C63 91 71 87 76 81 L68 75 C65 79 60 82 54 82 C44 82 37 76 36 68 L77 68 L77 65 Z M37 60 C39 53 45 49 52 49 C59 49 65 53 66 60 L37 60 Z' fill='%232f3e4c'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar no-print" id="topbar">
+      <div class="topbar-brand">
+        <div class="mini-logo" id="miniLogoMount" aria-hidden="true"></div>
+        <div class="topbar-titles">
+          <span class="topbar-name" id="topbarBusinessName">Diya Enterprise</span>
+          <span class="topbar-sub">Aluminum Quotation Maker</span>
+        </div>
+      </div>
+
+      <nav class="topbar-nav" aria-label="Main navigation">
+        <button type="button" class="nav-tab active" data-view="builder" id="navBuilder">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Quotation</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="history" id="navHistory">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          <span>History</span>
+          <span class="nav-badge" id="historyCountBadge">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="settings" id="navSettings">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Rates &amp; Setup</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost" id="btnNewQuote" title="Start a fresh blank quotation">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span class="hide-sm">New</span>
+        </button>
+        <button type="button" class="btn btn-secondary" id="btnSaveQuote" title="Save quotation to History">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span class="hide-sm">Save</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="btnPrintQuote" title="Print or save as PDF">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Print / PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Pane Switcher (Builder view only) -->
+    <div class="mobile-switch no-print" id="mobileSwitch">
+      <button type="button" class="mobile-switch-btn active" data-pane="edit" id="mobileEditBtn">Edit Details</button>
+      <button type="button" class="mobile-switch-btn" data-pane="preview" id="mobilePreviewBtn">Preview Sheet</button>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+      <!-- ==================== BUILDER VIEW ==================== -->
+      <section class="view active" id="viewBuilder" aria-label="Quotation Builder">
+        <div class="workspace-grid" id="workspaceGrid" data-mobile-pane="edit">
+          <!-- LEFT: Editor Pane -->
+          <div class="editor-pane no-print" id="editorPane">
+            <h1 class="sr-only">Diya Enterprise Quotation Generator</h1>
+
+            <!-- Card 1: Customer & Quote Info -->
+            <section class="panel" id="panelCustomer">
+              <div class="panel-header">
+                <div class="panel-title-wrap">
+                  <span class="step-num">1</span>
+                  <div>
+                    <h2 class="panel-title">Customer &amp; Quote Details</h2>
+                    <p class="panel-sub">Basic header details printed on the quotation</p>
+                  </div>
+                </div>
+                <span class="status-pill" id="quoteStatusPill">Draft</span>
+              </div>
+
+              <div class="form-grid">
+                <div class="field span-2">
+                  <label for="customerName">Name / Customer</label>
+                  <input type="text" id="customerName" placeholder="e.g. Dinesh Bhai" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="customerPhone">Customer Phone <span class="opt">(for WhatsApp)</span></label>
+                  <input type="tel" id="customerPhone" placeholder="e.g. 9876543210" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="quoteNo">Quotation No.</label>
+                  <div class="input-with-action">
+                    <input type="text" id="quoteNo" placeholder="Leave blank or auto" autocomplete="off" />
+                    <button type="button" class="inline-action-btn" id="btnAutoQuoteNo" title="Generate next quotation number">Auto</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="quoteDate">Date</label>
+                  <input type="date" id="quoteDate" />
+                </div>
+                <div class="field">
+                  <label for="customerAddress">Site / Notes <span class="opt">(optional)</span></label>
+                  <input type="text" id="customerAddress" placeholder="Shown only if filled" autocomplete="off" />
+                </div>
+              </div>
+            </section>
+
+            <!-- Card 2: Measurement Calculator -->
+            <section class="panel" id="panelMeasurements">
+              <div class="panel-header">
+                <div class="panel-title-wrap">
+                  <span class="step-num">2</span>
+                  <div>
+                    <h2 class="panel-title">Size &amp; Measurement Calculator</h2>
+                    <p class="panel-sub">Enter shutter / door sizes to auto-calculate Profile, Glass, Hinges, Connectors &amp; Labour</p>
+                  </div>
+                </div>
+                <div class="panel-header-controls">
+                  <label class="toggle-chip" title="Automatically update linked quotation items whenever sizes change">
+                    <input type="checkbox" id="autoSyncToggle" checked />
+                    <span>Auto-Sync</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="measure-toolbar">
+                <div class="unit-group" role="group" aria-label="Measurement unit">
+                  <span class="toolbar-label">Unit:</span>
+                  <button type="button" class="unit-btn active" data-unit="in" id="unitIn">Inch</button>
+                  <button type="button" class="unit-btn" data-unit="mm" id="unitMm">mm</button>
+                  <button type="button" class="unit-btn" data-unit="ft" id="unitFt">Feet</button>
+                </div>
+                <div class="measure-toolbar-right">
+                  <button type="button" class="text-btn" id="btnLoadSampleSizes">Try Sample Sizes</button>
+                  <button type="button" class="text-btn danger" id="btnClearSizes">Clear</button>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="entry-table" id="measureTable">
+                  <thead>
+                    <tr>
+                      <th class="col-label">Item / Label</th>
+                      <th class="col-num" id="thWidth">Width (in)</th>
+                      <th class="col-num" id="thHeight">Height (in)</th>
+                      <th class="col-qty">Qty</th>
+                      <th class="col-calc">Sq.Ft.</th>
+                      <th class="col-calc">Rft</th>
+                      <th class="col-act" aria-label="Actions"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="measureBody"></tbody>
+                </table>
+              </div>
+
+              <div class="empty-measure-hint" id="emptyMeasureHint">
+                No measurements added yet. Add shutter / panel sizes below to calculate materials automatically — or edit the Quotation Items directly in Step 3.
+              </div>
+
+              <div class="measure-footer">
+                <button type="button" class="btn btn-outline btn-sm" id="btnAddMeasurement">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Add Size Row
+                </button>
+                <button type="button" class="btn btn-primary-soft btn-sm" id="btnApplyMeasurements">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  Recalculate &amp; Apply
+                </button>
+              </div>
+
+              <!-- Live Computed Material Summary -->
+              <div class="calc-summary" id="calcSummary">
+                <div class="calc-stat">
+                  <span class="calc-label">Total Shutters</span>
+                  <span class="calc-value" id="sumShutters">0</span>
+                </div>
+                <div class="calc-stat">
+                  <span class="calc-label">Glass Area</span>
+                  <span class="calc-value" id="sumGlassSqft">0 sq.ft.</span>
+                </div>
+                <div class="calc-stat">
+                  <span class="calc-label">Profile Total</span>
+                  <span class="calc-value" id="sumProfileRft">0 rft</span>
+                  <span class="calc-hint" id="sumProfileBars">0 bars</span>
+                </div>
+                <div class="calc-stat">
+                  <span class="calc-label">Hinges / Conn.</span>
+                  <span class="calc-value" id="sumHardware">0 / 0</span>
+                  <span class="calc-hint" id="sumRulesHint">Rules in Setup</span>
+                </div>
+              </div>
+              <div class="measure-note" id="measureRuleNote"></div>
+            </section>
+
+            <!-- Card 3: Quotation Line Items -->
+            <section class="panel" id="panelItems">
+              <div class="panel-header">
+                <div class="panel-title-wrap">
+                  <span class="step-num">3</span>
+                  <div>
+                    <h2 class="panel-title">Quotation Particulars &amp; Rates</h2>
+                    <p class="panel-sub">Click any rate, quantity, or name to customize. Toggle Flat for fixed items like Transport.</p>
+                  </div>
+                </div>
+                <button type="button" class="text-btn" id="btnResetDefaultItems">Reset Defaults</button>
+              </div>
+
+              <!-- Quick Material Preset Pickers -->
+              <div class="preset-bar" id="presetBar">
+                <span class="toolbar-label">Quick Add:</span>
+                <button type="button" class="preset-chip" data-preset="45 mm Black Profile">+ 45mm Black</button>
+                <button type="button" class="preset-chip" data-preset="Handle">+ Handle</button>
+                <button type="button" class="preset-chip" data-preset="G-Profile">+ G-Profile</button>
+                <button type="button" class="preset-chip" data-preset="Soft Close Hinge">+ Soft-Close</button>
+                <button type="button" class="preset-chip" data-preset="Silicon & Sealant">+ Silicon</button>
+                <button type="button" class="preset-chip" data-preset="Fitting Charges">+ Fitting</button>
+              </div>
+
+              <div class="items-list" id="itemsList"></div>
+
+              <div class="items-footer">
+                <button type="button" class="btn btn-outline btn-sm" id="btnAddItem">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Add Item
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnAddFlatItem">
+                  + Add Flat Charge
+                </button>
+              </div>
+
+              <!-- Optional Extras: Discount, GST, Terms -->
+              <div class="extras-box">
+                <div class="extras-row">
+                  <div class="field inline-field">
+                    <label for="discountAmount">Discount (₹)</label>
+                    <input type="number" id="discountAmount" min="0" step="1" placeholder="0" />
+                  </div>
+                  <div class="field inline-field">
+                    <label class="checkbox-label">
+                      <input type="checkbox" id="gstEnabled" />
+                      <span>Add GST</span>
+                    </label>
+                    <div class="gst-controls" id="gstControls">
+                      <select id="gstRate" aria-label="GST percentage">
+                        <option value="5">5% (2.5+2.5)</option>
+                        <option value="12">12% (6+6)</option>
+                        <option value="18" selected>18% (9+9)</option>
+                        <option value="28">28% (14+14)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div class="extras-row terms-row">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="showTerms" />
+                    <span>Show Terms / Note on Quotation</span>
+                  </label>
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="showSignature" />
+                    <span>Show Signature Line</span>
+                  </label>
+                </div>
+                <div class="field" id="termsFieldWrap" hidden>
+                  <label for="quoteTerms">Note / Terms &amp; Conditions</label>
+                  <textarea id="quoteTerms" rows="2" placeholder="e.g. 50% advance with order confirmation. Delivery in 7–10 working days."></textarea>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- RIGHT: Live Printable Quotation Sheet Preview -->
+          <div class="preview-pane" id="previewPane">
+            <div class="preview-toolbar no-print">
+              <div class="preview-toolbar-left">
+                <span class="preview-dot"></span>
+                <span class="preview-label">Live A4 Preview</span>
+              </div>
+              <div class="preview-toolbar-actions">
+                <button type="button" class="tool-btn whatsapp" id="btnWhatsApp" title="Open WhatsApp with quotation summary">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                  <span>WhatsApp</span>
+                </button>
+                <button type="button" class="tool-btn" id="btnCopyText" title="Copy quotation text">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>Copy</span>
+                </button>
+                <button type="button" class="tool-btn" id="btnDownloadPng" title="Download high-res image for WhatsApp">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>Image</span>
+                </button>
+                <button type="button" class="tool-btn accent" id="btnPreviewPrint" title="Print / Save as PDF">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                  <span>PDF</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="paper-stage">
+              <article class="quotation-sheet" id="quotationSheet" aria-label="Printable Quotation">
+                <div class="sheet-top-bar"></div>
+                <div class="sheet-body">
+                  <!-- Brand Header -->
+                  <header class="sheet-header">
+                    <div class="sheet-logo-block" id="sheetLogoBlock"></div>
+                    <p class="sheet-address" id="sheetAddress">Shop No. 9, Basement, Balaji Plaza Complex, Judges Bungalows, Bodakdev</p>
+                    <p class="sheet-phone" id="sheetPhone">Phone: +91-9904835525</p>
+                    <p class="sheet-gstin" id="sheetGstin" hidden></p>
+                  </header>
+
+                  <hr class="sheet-divider" />
+
+                  <h2 class="sheet-doc-title">QUOTATION</h2>
+
+                  <!-- Customer Metadata Box -->
+                  <div class="sheet-meta-box">
+                    <div class="sheet-meta-row sheet-meta-top">
+                      <span><strong>Name / Customer:</strong> <span id="sheetCustomerName">Dinesh Bhai</span></span>
+                      <span id="sheetCustomerSiteWrap" hidden><strong>Site:</strong> <span id="sheetCustomerSite"></span></span>
+                    </div>
+                    <div class="sheet-meta-row sheet-meta-bottom">
+                      <span><strong>Quotation No.:</strong> <span id="sheetQuoteNo"></span></span>
+                      <span><strong>Date:</strong> <span id="sheetDate">26/12/2026</span></span>
+                    </div>
+                  </div>
+
+                  <!-- Main Quotation Table -->
+                  <div class="sheet-table-wrap">
+                    <table class="sheet-table" id="sheetTable">
+                      <thead>
+                        <tr>
+                          <th class="st-sr">Sr. No.</th>
+                          <th class="st-part">Particulars</th>
+                          <th class="st-qty">Qty.</th>
+                          <th class="st-rate">Rate</th>
+                          <th class="st-amt">Amount</th>
+                        </tr>
+                      </thead>
+                      <tbody id="sheetTableBody"></tbody>
+                      <tfoot id="sheetTableFoot"></tfoot>
+                    </table>
+                  </div>
+
+                  <!-- Optional Measurement Attachment Summary (controlled by checkbox or button) -->
+                  <div class="sheet-measurements-box" id="sheetMeasurementsBox" hidden>
+                    <div class="sheet-measurements-title">Measurement Details</div>
+                    <table class="sheet-measure-table">
+                      <thead>
+                        <tr>
+                          <th>Item / Description</th>
+                          <th class="num">Size</th>
+                          <th class="num">Qty</th>
+                          <th class="num">Area (Sq.Ft.)</th>
+                        </tr>
+                      </thead>
+                      <tbody id="sheetMeasureBody"></tbody>
+                    </table>
+                  </div>
+
+                  <!-- Optional Terms & Signature -->
+                  <div class="sheet-terms-box" id="sheetTermsBox" hidden>
+                    <strong>Terms &amp; Notes:</strong>
+                    <p id="sheetTermsText"></p>
+                  </div>
+
+                  <div class="sheet-signature-row" id="sheetSignatureRow" hidden>
+                    <div class="sig-col">
+                      <span class="sig-line"></span>
+                      <span>Customer Signature</span>
+                    </div>
+                    <div class="sig-col sig-right">
+                      <span class="sig-for" id="sheetSigFor">For, Diya Enterprise</span>
+                      <span class="sig-line"></span>
+                      <span>Authorized Signatory</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="preview-bottom-options no-print">
+              <label class="checkbox-label">
+                <input type="checkbox" id="includeMeasuresOnSheet" />
+                <span>Print measurement table below quotation</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== HISTORY VIEW ==================== -->
+      <section class="view no-print" id="viewHistory" aria-label="Saved Quotation History">
+        <div class="container-narrow">
+          <div class="section-head">
+            <div>
+              <h2>Saved Quotations</h2>
+              <p>Search, reopen, duplicate, or print any previous quotation stored on this device.</p>
+            </div>
+            <div class="section-head-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="btnExportBackup">Export Backup</button>
+              <label class="btn btn-outline btn-sm file-label" for="importBackupInput">
+                Import Backup
+                <input type="file" id="importBackupInput" accept="application/json" hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="history-toolbar">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="historySearch" placeholder="Search by customer name, quotation no., or phone..." />
+            </div>
+            <div class="history-stats" id="historyStats">0 quotations saved</div>
+          </div>
+
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SETTINGS VIEW ==================== -->
+      <section class="view no-print" id="viewSettings" aria-label="Rates and Business Setup">
+        <div class="container-narrow">
+          <div class="section-head">
+            <div>
+              <h2>Rates &amp; Business Setup</h2>
+              <p>Customize business details, logo, default rates, and how measurements convert into materials.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnSaveSettings">Save All Settings</button>
+          </div>
+
+          <div class="settings-grid">
+            <!-- Business Info -->
+            <section class="panel">
+              <div class="panel-header">
+                <div class="panel-title-wrap">
+                  <div>
+                    <h3 class="panel-title">Business Details &amp; Logo</h3>
+                    <p class="panel-sub">Printed at the top of every quotation</p>
+                  </div>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="setBizLine1">Company Name (Bold)</label>
+                  <input type="text" id="setBizLine1" value="Diya" />
+                </div>
+                <div class="field">
+                  <label for="setBizLine2">Company Name (Second Line)</label>
+                  <input type="text" id="setBizLine2" value="Enterprise" />
+                </div>
+                <div class="field span-2">
+                  <label for="setAddress">Address</label>
+                  <input type="text" id="setAddress" value="Shop No. 9, Basement, Balaji Plaza Complex, Judges Bungalows, Bodakdev" />
+                </div>
+                <div class="field">
+                  <label for="setPhone">Phone</label>
+                  <input type="text" id="setPhone" value="+91-9904835525" />
+                </div>
+                <div class="field">
+                  <label for="setGstin">GSTIN <span class="opt">(optional)</span></label>
+                  <input type="text" id="setGstin" placeholder="Leave blank if not needed" />
+                </div>
+                <div class="field">
+                  <label for="setQuotePrefix">Quote Number Prefix</label>
+                  <input type="text" id="setQuotePrefix" value="DE-2026-" />
+                </div>
+                <div class="field">
+                  <label for="setNextSeq">Next Sequence Number</label>
+                  <input type="number" id="setNextSeq" min="1" step="1" value="1" />
+                </div>
+                <div class="field span-2">
+                  <label>Custom Logo Image <span class="opt">(optional — default uses built-in Diya Enterprise vector logo)</span></label>
+                  <div class="logo-upload-row">
+                    <div class="logo-preview-thumb" id="settingsLogoPreview"></div>
+                    <label class="btn btn-outline btn-sm file-label" for="logoUploadInput">
+                      Upload Logo PNG/JPG
+                      <input type="file" id="logoUploadInput" accept="image/*" hidden />
+                    </label>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnResetLogo">Use Default Logo</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Measurement Rules -->
+            <section class="panel">
+              <div class="panel-header">
+                <div class="panel-title-wrap">
+                  <div>
+                    <h3 class="panel-title">Measurement Calculation Rules</h3>
+                    <p class="panel-sub">Set your shop's formula so every size entry calculates accurately</p>
+                  </div>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="ruleProfileCharge">Profile Charged As</label>
+                  <select id="ruleProfileCharge">
+                    <option value="bars">Per Bar (rounded up)</option>
+                    <option value="rft">Per Running Foot (Rft)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="ruleBarLength">Standard Profile Bar Length (ft)</label>
+                  <input type="number" id="ruleBarLength" min="1" step="0.5" value="12" />
+                </div>
+                <div class="field">
+                  <label for="ruleWastage">Profile Wastage Allowance (%)</label>
+                  <input type="number" id="ruleWastage" min="0" max="50" step="1" value="5" />
+                </div>
+                <div class="field">
+                  <label for="ruleGlassRounding">Glass Area Rounding</label>
+                  <select id="ruleGlassRounding">
+                    <option value="ceil">Round up to whole sq.ft.</option>
+                    <option value="half">Nearest 0.5 sq.ft. (up)</option>
+                    <option value="exact">Exact (2 decimals)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="ruleHingesPerShutter">Hinges per Shutter (normal)</label>
+                  <input type="number" id="ruleHingesPerShutter" min="0" step="1" value="2" />
+                </div>
+                <div class="field">
+                  <label for="ruleTallHeightIn">3rd Hinge if Height above (inches)</label>
+                  <input type="number" id="ruleTallHeightIn" min="0" step="1" value="48" />
+                </div>
+                <div class="field">
+                  <label for="ruleConnectorsPerShutter">Connectors per Shutter</label>
+                  <input type="number" id="ruleConnectorsPerShutter" min="0" step="1" value="2" />
+                </div>
+                <div class="field">
+                  <label for="ruleLabourMode">Labour Calculated By</label>
+                  <select id="ruleLabourMode">
+                    <option value="hinges">Same as Hinges Count</option>
+                    <option value="shutters">Per Shutter / Door Qty</option>
+                    <option value="sqft">Per Sq. Ft. (Glass Area)</option>
+                    <option value="manual">Manual Only</option>
+                  </select>
+                </div>
+              </div>
+              <p class="setting-tip">Tip: On the sample quotation, Hinges = 8, Connectors = 8, Labour = 8 (e.g. 4 shutters × 2 hinges &amp; 2 connectors, or adjust anytime inside Quotation items!).</p>
+            </section>
+
+            <!-- Default Item Rates -->
+            <section class="panel span-full">
+              <div class="panel-header">
+                <div class="panel-title-wrap">
+                  <div>
+                    <h3 class="panel-title">Default Item Rates &amp; Material Catalogue</h3>
+                    <p class="panel-sub">Default prices loaded for every new quotation</p>
+                  </div>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="entry-table settings-rates-table">
+                  <thead>
+                    <tr>
+                      <th>Particulars</th>
+                      <th class="col-num">Auto Link</th>
+                      <th class="col-num">Default Rate (₹)</th>
+                      <th class="col-num">Mode</th>
+                    </tr>
+                  </thead>
+                  <tbody id="defaultRatesBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container no-print" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop no-print" id="confirmModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h3 id="confirmTitle">Confirm Action</h3>
+      <p id="confirmMessage">Are you sure?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="confirmCancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
